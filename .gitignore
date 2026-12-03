@@ -1,0 +1,13 @@
+.build/
+.swiftpm/
+.index-build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+*.swp
+.DS_Store
+Package.resolved
