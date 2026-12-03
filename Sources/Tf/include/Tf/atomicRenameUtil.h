@@ -4,6 +4,8 @@
 // Licensed under the terms set forth in the LICENSE.txt file available at
 // https://openusd.org/license.
 //
+#ifndef PXR_BASE_TF_ATOMIC_RENAME_UTIL_H
+#define PXR_BASE_TF_ATOMIC_RENAME_UTIL_H
 #include "pxr/pxrns.h"
 
 #include <string>
@@ -29,3 +31,5 @@ Tf_CreateSiblingTempFile(std::string fileName,
                          std::string *error);
 
 PXR_NAMESPACE_CLOSE_SCOPE
+
+#endif // PXR_BASE_TF_ATOMIC_RENAME_UTIL_H
