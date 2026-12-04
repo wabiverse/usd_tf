@@ -12,6 +12,8 @@
 #include "Tf/api.h"
 #include "Arch/pragmas.h"
 
+#include <typeinfo>
+
 #if PXR_PYTHON_SUPPORT_ENABLED
 // Include this header first to pick up additional mitigations
 // for build issues when including Python.h
@@ -146,9 +148,21 @@ static_assert(alignof(TfPyObjWrapper) == alignof(TfPyObjWrapperStub),
 
 class TfPyObjWrapper : TfPyObjWrapperStub
 {
+public:
+    // the one with python on is returned through memory the caller owns, and this has to be too
+    // a copy constructor of its own makes it so, the one it names is the one with python on
+    TfPyObjWrapper() = default;
+    TF_API TfPyObjWrapper(TfPyObjWrapper const &);
 };
 
 #endif // PXR_PYTHON_SUPPORT_ENABLED
+
+/// Returns the python object for the object of type \a type at \a obj.
+///
+/// Code compiled with python off still makes values that python reads, from
+/// swift for one. It can't convert them itself, so it has this library do it.
+TF_API TfPyObjWrapper
+Tf_PyObjWrapperFromHeldObject(std::type_info const &type, void const *obj);
 
 PXR_NAMESPACE_CLOSE_SCOPE
 

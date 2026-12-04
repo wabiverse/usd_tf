@@ -266,7 +266,7 @@ TfAnyWeakPtr::_PointerHolder<Ptr>::GetPythonObject() const
 #if PXR_PYTHON_SUPPORT_ENABLED
     return TfPyObject(_ptr);
 #else
-    return {};
+    return Tf_PyObjWrapperFromHeldObject(typeid(_ptr), &_ptr);
 #endif // PXR_PYTHON_SUPPORT_ENABLED
 }
 template <class Ptr>

@@ -14,7 +14,13 @@
 #include "Tf/pyUtils.h"
 #include "Tf/type.h"
 
+#include "pxr/external/boost/python/converter/registry.hpp"
+#include "pxr/external/boost/python/converter/registrations.hpp"
+#include "pxr/external/boost/python/handle.hpp"
 #include "pxr/external/boost/python/object.hpp"
+#include "pxr/external/boost/python/type_id.hpp"
+
+#include <string>
 
 PXR_NAMESPACE_OPEN_SCOPE
 
@@ -71,6 +77,55 @@ bool
 TfPyObjWrapper::operator!=(TfPyObjWrapper const &other) const
 {
     return !(*this == other);
+}
+
+namespace {
+
+// python's own types are converted by overload and are not in the registry
+template <class... T>
+struct _Builtins {
+    static bool Convert(std::type_info const &type, void const *obj,
+                        pxr_boost::python::object *result) {
+        return ((type == typeid(T) &&
+                 (*result = pxr_boost::python::object(
+                     *static_cast<T const *>(obj)), true)) || ...);
+    }
+};
+
+using _PythonBuiltins = _Builtins<
+    bool, char, signed char, unsigned char, short, unsigned short,
+    int, unsigned int, long, unsigned long, long long, unsigned long long,
+    float, double, char const *, std::string, std::wstring>;
+
+}
+
+TfPyObjWrapper
+Tf_PyObjWrapperFromHeldObject(std::type_info const &type, void const *obj)
+{
+    namespace bp = pxr_boost::python;
+
+    TfPyLock lock;
+
+    bp::object result;
+    if (_PythonBuiltins::Convert(type, obj, &result)) {
+        return result;
+    }
+
+    // a type nobody wrapped raises the same error it does with python on
+    return bp::object(bp::handle<>(
+        bp::converter::registry::lookup(bp::type_info(type)).to_python(obj)));
+}
+
+PXR_NAMESPACE_CLOSE_SCOPE
+
+#else
+
+PXR_NAMESPACE_OPEN_SCOPE
+
+TfPyObjWrapper
+Tf_PyObjWrapperFromHeldObject(std::type_info const &, void const *)
+{
+    return {};
 }
 
 PXR_NAMESPACE_CLOSE_SCOPE
